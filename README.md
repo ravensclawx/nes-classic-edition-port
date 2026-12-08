@@ -24,7 +24,7 @@ It builds for:
 - Games through libretro, with in-game Reset back to the menu just like the
   console (save a suspend point, or go straight back).
 - Battery saves, suspend points and play time, kept between launches.
-- Up to four controllers, plus the keyboard.
+- Two-player games on two controllers, plus the keyboard for player 1.
 
 ## Your firmware dump
 
