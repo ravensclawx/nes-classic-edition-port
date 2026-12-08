@@ -1,4 +1,4 @@
-# clover-nes
+# nes-classic-edition-port
 
 An unofficial, from-scratch reimplementation of the runtime behind the NES
 Classic Edition's home menu, in C++ and SDL2. It runs the console's **own**
