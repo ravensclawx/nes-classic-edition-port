@@ -127,6 +127,11 @@ switch/               Switch build and SD card staging
   [stb](https://github.com/nothings/stb), fetched by CMake.
 - [SDL2](https://libsdl.org), zlib licence.
 
+## Licence
+
+GPL-2.0-or-later (see `LICENSE`). The Switch build links FCEUmm, which is
+GPL-2.0.
+
 ## Legal
 
 This is an independent project and is not affiliated with or endorsed by

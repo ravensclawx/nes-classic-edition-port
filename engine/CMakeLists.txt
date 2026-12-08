@@ -98,7 +98,7 @@ if(NINTENDO_SWITCH)
   target_link_libraries(clover-nes PRIVATE
     ${CMAKE_SOURCE_DIR}/third_party/fceumm/fceumm_libretro_libnx.a retrocommon
     PkgConfig::SDL2 ${LUAJIT_LIB} nlohmann_json::nlohmann_json m)
-  nx_generate_nacp(clover-nes.nacp NAME "NES Classic" AUTHOR "clover-nes" VERSION "1.0.0")
+  nx_generate_nacp(clover-nes.nacp NAME "NES Classic Edition Port" AUTHOR "ravensclawx" VERSION "1.0.0")
   nx_create_nro(clover-nes NACP clover-nes.nacp)
 else()
   target_link_libraries(clover-nes PRIVATE PkgConfig::SDL2 ${LUAJIT_LIB} nlohmann_json::nlohmann_json ${CMAKE_DL_LIBS} m)
