@@ -1,0 +1,31 @@
+# Nintendo's files: your own extracted firmware and the menu scripts
+# decompiled from it. Never commit or share these.
+/reference/
+/switch/sd/
+
+# Build output
+/engine/build*/
+*.o
+*.a
+*.so
+*.log
+*.nro
+*.elf
+*.nacp
+
+# Fetched by switch/build.sh (pinned commits)
+/engine/third_party/luajit21/
+/engine/third_party/fceumm/
+
+# LuaJIT 2.0 build products (the vendored tree builds in place)
+/engine/third_party/luajit/src/luajit
+/engine/third_party/luajit/src/host/buildvm
+/engine/third_party/luajit/src/host/minilua
+/engine/third_party/luajit/src/host/buildvm_arch.h
+/engine/third_party/luajit/src/lj_bcdef.h
+/engine/third_party/luajit/src/lj_ffdef.h
+/engine/third_party/luajit/src/lj_folddef.h
+/engine/third_party/luajit/src/lj_libdef.h
+/engine/third_party/luajit/src/lj_recdef.h
+/engine/third_party/luajit/src/lj_vm.s
+/engine/third_party/luajit/src/jit/vmdef.lua
