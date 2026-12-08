@@ -69,6 +69,11 @@ Options:
 | `--core FILE` | libretro NES core |
 | `--fullscreen` | start fullscreen (F11 toggles) |
 
+`--record OUT.mp4 --timeline FILE` renders every frame at a fixed 60 fps
+into ffmpeg, driven by a timeline of `FRAME BUTTON [FRAMES]` lines and an
+`end FRAME` line. The frame count runs across the menu and games alike. It's
+handy for capturing footage.
+
 To build against the system's LuaJIT 2.1 instead (the same script path as the
 Switch, handy for testing it), add `-DCLOVER_LUAJIT21=ON` and use a separate
 build folder.

@@ -12,6 +12,8 @@
 #include "platform/input.h"
 
 #include <SDL.h>
+#include <fstream>
+#include <sstream>
 #include "script/lua.h"
 
 #include <cstdio>
@@ -66,6 +68,7 @@ static int run(int argc, char** argv) {
     }
 #endif
     mcp::Paths paths;
+    std::string recordOut, timelineFile;
     const char* envRoot = std::getenv("CLOVER_NES_ROOTFS");
     paths.rootfs = envRoot && *envRoot ? envRoot : CLOVER_DEFAULT_ROOTFS;
 #ifdef CLOVER_DEFAULT_DATA
@@ -95,6 +98,8 @@ static int run(int argc, char** argv) {
         else if (a == "--data") paths.data = next();
         else if (a == "--core") corePath = next();
         else if (a == "--scripts") scriptRoot = next();
+        else if (a == "--record") recordOut = next();
+        else if (a == "--timeline") timelineFile = next();
         else if (a == "--fullscreen") fullscreen = true;
         else if (a == "--headless") {
             SDL_SetHint(SDL_HINT_VIDEODRIVER, "offscreen");
@@ -160,6 +165,42 @@ static int run(int argc, char** argv) {
     Audio audio;
     audio.init();
 
+    // --record OUT.mp4 --timeline FILE: render every frame at a fixed 60 fps
+    // into ffmpeg, driven by a timeline of "FRAME BUTTON [FRAMES]" lines (and
+    // "end FRAME"), counted across the menu and games.
+    FILE* recPipe = nullptr;
+#ifndef __SWITCH__
+    if (!recordOut.empty()) {
+        std::vector<Input::ScriptPress> tl;
+        long end = -1;
+        std::ifstream tf(timelineFile);
+        std::string line;
+        while (std::getline(tf, line)) {
+            std::istringstream ls(line);
+            std::string a, b;
+            long n = 6;
+            if (!(ls >> a) || a[0] == '#') continue;
+            if (a == "end") {
+                ls >> end;
+                continue;
+            }
+            ls >> b >> n;
+            Btn btn;
+            if (!btnFromName(b.c_str(), btn)) {
+                std::fprintf(stderr, "timeline: unknown button %s\n", b.c_str());
+                return 1;
+            }
+            tl.push_back({std::stol(a), n, btn});
+        }
+        input.setScript(std::move(tl), end);
+        std::string cmd = "ffmpeg -loglevel error -y -f rawvideo -pix_fmt rgba -s " + std::to_string((int)kCanvasW) +
+                          "x" + std::to_string((int)kCanvasH) +
+                          " -r 60 -i - -c:v libx264 -preset fast -crf 14 -pix_fmt yuv420p '" + recordOut + "'";
+        recPipe = popen(cmd.c_str(), "w");
+        gfx.recordTo(recPipe);
+    }
+#endif
+
     std::vector<mcp::Title> titles = mcp::scanGames(paths);
     std::printf("[mcp] %zu titles\n", titles.size());
     mcp::MenuState state;
@@ -206,7 +247,8 @@ static int run(int argc, char** argv) {
             Uint64 now = SDL_GetPerformanceCounter();
             double dt = std::min(0.1, (now - last) / freq);
             last = now;
-            if (maxFrames >= 0 || !shots.empty()) dt = 1.0 / 60.0;  // deterministic scripted runs
+            if (maxFrames >= 0 || !shots.empty() || input.fixedStep) dt = 1.0 / 60.0;  // deterministic scripted runs
+            if (input.scriptDone()) quit = true;
             rt->update(dt);
 
             gfx.beginFrame({0, 0, 0, 1});
@@ -249,6 +291,9 @@ static int run(int argc, char** argv) {
     input.shutdown();
     gfx.shutdown();
     SDL_DestroyWindow(win);
+#ifndef __SWITCH__
+    if (recPipe) gfx.recordTo(nullptr), pclose(recPipe);
+#endif
     SDL_Quit();
     return 0;
 }

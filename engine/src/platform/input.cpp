@@ -118,6 +118,9 @@ void Input::poll() {
     key(Btn::Right, k[SDL_SCANCODE_RIGHT]);
 
     cur_[0] |= injected_;
+    for (auto& p : script_)
+        if (scriptFrame_ >= p.frame && scriptFrame_ < p.frame + p.len) cur_[0] |= 1u << (int)p.btn;
+    ++scriptFrame_;
     for (int p = 0; p < kMaxPlayers; ++p) {
         raw_[p] = cur_[p];
         frozen_[p] &= raw_[p];

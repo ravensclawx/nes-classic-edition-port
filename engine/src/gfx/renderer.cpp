@@ -301,6 +301,10 @@ void Renderer::endFrame() {
     flush();
     SDL_RenderSetClipRect(r_, nullptr);
     clipped_ = false;
+    if (record_) {
+        std::vector<uint8_t> px;
+        if (readCanvas(px)) std::fwrite(px.data(), 1, px.size(), record_);
+    }
     if (!capturePath_.empty()) {
         std::vector<uint8_t> px;
         if (readCanvas(px))

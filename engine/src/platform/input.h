@@ -3,6 +3,7 @@
 
 #include <array>
 #include <cstdint>
+#include <vector>
 
 namespace oc {
 
@@ -41,6 +42,15 @@ public:
     void shutdown();
     // Scripted input for headless tests: held for player 1 until cleared.
     void setInjected(uint32_t mask) { injected_ = mask; }
+    // Recording: a timeline of presses (player 1) counted in polled frames,
+    // across the menu and games alike; time runs at a fixed 60 fps.
+    struct ScriptPress {
+        long frame, len;
+        Btn btn;
+    };
+    void setScript(std::vector<ScriptPress> s, long end) { script_ = std::move(s), scriptEnd_ = end, fixedStep = true; }
+    bool scriptDone() const { return scriptEnd_ >= 0 && scriptFrame_ >= scriptEnd_; }
+    bool fixedStep = false;
 
 private:
     static bool bit(const std::array<uint32_t, kMaxPlayers>& s, Btn b, int p) {
@@ -49,6 +59,8 @@ private:
     std::array<SDL_GameController*, kMaxPlayers> pads_{};
     std::array<uint32_t, kMaxPlayers> cur_{}, prev_{}, raw_{}, frozen_{};
     uint32_t injected_ = 0;
+    std::vector<ScriptPress> script_;
+    long scriptFrame_ = 0, scriptEnd_ = -1;
     std::array<std::array<float, (int)Axis::Count>, kMaxPlayers> axes_{}, prevAxes_{};
 };
 

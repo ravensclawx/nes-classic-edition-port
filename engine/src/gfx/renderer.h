@@ -7,6 +7,7 @@
 #include <SDL.h>
 
 #include <cstdint>
+#include <cstdio>
 #include <string>
 #include <vector>
 
@@ -58,12 +59,15 @@ public:
 
     // Save the next finished canvas as a PNG.
     void captureNextFrame(const std::string& path) { capturePath_ = path; }
+    // Write every finished canvas (raw RGBA) to a pipe, e.g. into ffmpeg.
+    void recordTo(FILE* pipe) { record_ = pipe; }
     // Canvas pixels of the last finished frame (RGBA), for suspend thumbnails.
     bool readCanvas(std::vector<uint8_t>& rgba);
 
     SDL_Renderer* sdl() { return r_; }
 
 private:
+    FILE* record_ = nullptr;
     struct Texture {
         SDL_Texture* tex = nullptr;
         uint32_t w = 0, h = 0;

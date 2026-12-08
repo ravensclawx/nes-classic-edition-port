@@ -112,6 +112,8 @@ GameResult runGame(SDL_Window* window, Renderer& gfx, Input& input, Audio& audio
         Uint64 now = SDL_GetPerformanceCounter();
         double dt = std::min(0.1, (now - last) / freq);
         last = now;
+        if (input.fixedStep) dt = 1.0 / 60.0;
+        if (input.scriptDone()) res.quit = done = true;
 
         // Reset: Home/Guide or F1 at once, Select+Start held for a second.
         bool selStart = input.down(Btn::Minus) && input.down(Btn::Plus);
